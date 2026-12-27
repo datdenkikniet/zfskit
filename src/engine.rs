@@ -264,6 +264,12 @@ impl Pool {
         &self.name
     }
 
+    /// Access the advanced execution backend for operations not yet surfaced
+    /// by this handle. See [`Zfs::command_runner`].
+    pub fn command_runner(&self) -> &dyn CommandRunner {
+        &*self.runner
+    }
+
     pub async fn import(&self, opts: &ImportOptions) -> Result<(), ZfsError> {
         crate::pool::import(&*self.runner, self.name.as_str(), opts).await
     }
@@ -367,6 +373,12 @@ pub struct Dataset {
 impl Dataset {
     pub fn name(&self) -> &DatasetName {
         &self.name
+    }
+
+    /// Access the advanced execution backend for operations not yet surfaced
+    /// by this handle. See [`Zfs::command_runner`].
+    pub fn command_runner(&self) -> &dyn CommandRunner {
+        &*self.runner
     }
 
     /// Rename this dataset and return its new handle. Consumes the old handle
@@ -556,6 +568,12 @@ impl Snapshot {
         &self.name
     }
 
+    /// Access the advanced execution backend for operations not yet surfaced
+    /// by this handle. See [`Zfs::command_runner`].
+    pub fn command_runner(&self) -> &dyn CommandRunner {
+        &*self.runner
+    }
+
     /// Clone this snapshot to a validated absolute dataset name. With `-p`,
     /// ZFS also succeeds when the destination already exists; the returned
     /// handle then refers to that existing dataset without verifying its origin.
@@ -659,6 +677,12 @@ impl Bookmark {
         &self.name
     }
 
+    /// Access the advanced execution backend for operations not yet surfaced
+    /// by this handle. See [`Zfs::command_runner`].
+    pub fn command_runner(&self) -> &dyn CommandRunner {
+        &*self.runner
+    }
+
     pub async fn destroy(&self) -> Result<(), ZfsError> {
         crate::bookmark::destroy(&*self.runner, self.name.as_str()).await
     }
@@ -668,6 +692,26 @@ impl Bookmark {
 mod tests {
     use super::*;
     use crate::runner::{Cmd, RecordingRunner};
+
+    #[test]
+    fn handles_expose_the_runner_they_were_created_with() {
+        fn addr(runner: &dyn CommandRunner) -> *const () {
+            std::ptr::from_ref(runner).cast()
+        }
+
+        let zfs = Zfs::with_runner(RecordingRunner::new());
+        let expected = addr(zfs.command_runner());
+
+        let pool = zfs.pool("tank").unwrap();
+        let dataset = zfs.dataset("tank/data").unwrap();
+        let snapshot = zfs.snapshot("tank/data@snap").unwrap();
+        let bookmark = zfs.bookmark("tank/data#mark").unwrap();
+
+        assert_eq!(addr(pool.command_runner()), expected);
+        assert_eq!(addr(dataset.command_runner()), expected);
+        assert_eq!(addr(snapshot.command_runner()), expected);
+        assert_eq!(addr(bookmark.command_runner()), expected);
+    }
 
     fn get_property_json(ds: &str, value: &str, source_kind: &str) -> Vec<u8> {
         format!(
