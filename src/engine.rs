@@ -248,8 +248,8 @@ pub struct Pool {
 }
 
 impl Pool {
-    pub fn name(&self) -> &str {
-        self.name.as_str()
+    pub fn name(&self) -> &PoolName {
+        &self.name
     }
 
     pub async fn import(&self, opts: &ImportOptions) -> Result<(), ZfsError> {
@@ -353,8 +353,8 @@ pub struct Dataset {
 }
 
 impl Dataset {
-    pub fn name(&self) -> &str {
-        self.name.as_str()
+    pub fn name(&self) -> &DatasetName {
+        &self.name
     }
 
     /// Rename this dataset and return its new handle. Consumes the old handle
@@ -540,8 +540,8 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
-    pub fn name(&self) -> &str {
-        self.name.as_str()
+    pub fn name(&self) -> &SnapshotName {
+        &self.name
     }
 
     /// Clone this snapshot to a validated absolute dataset name. With `-p`,
@@ -643,8 +643,8 @@ pub struct Bookmark {
 }
 
 impl Bookmark {
-    pub fn name(&self) -> &str {
-        self.name.as_str()
+    pub fn name(&self) -> &BookmarkName {
+        &self.name
     }
 
     pub async fn destroy(&self) -> Result<(), ZfsError> {
@@ -727,7 +727,7 @@ mod tests {
             .create_dataset("data", &CreateOptions::new().property("compression", "lz4"))
             .await
             .expect("create_dataset succeeds");
-        assert_eq!(ds.name(), "tank/data");
+        assert_eq!(ds.name().as_str(), "tank/data");
     }
 
     #[tokio::test]
@@ -746,7 +746,7 @@ mod tests {
             )
             .await
             .expect("create_dataset by abs name succeeds");
-        assert_eq!(ds.name(), "tank/data/home");
+        assert_eq!(ds.name().as_str(), "tank/data/home");
     }
 
     #[tokio::test]
@@ -763,21 +763,21 @@ mod tests {
             .create_dataset("home", &CreateOptions::new())
             .await
             .expect("nested create_dataset succeeds");
-        assert_eq!(child.name(), "tank/data/home");
+        assert_eq!(child.name().as_str(), "tank/data/home");
     }
 
     #[tokio::test]
     async fn pool_root_dataset_uses_pool_name() {
         let zfs = Zfs::with_runner(RecordingRunner::new());
         let root = zfs.pool("tank").unwrap().root_dataset();
-        assert_eq!(root.name(), "tank");
+        assert_eq!(root.name().as_str(), "tank");
     }
 
     #[tokio::test]
     async fn pool_dataset_lookup_joins_path() {
         let zfs = Zfs::with_runner(RecordingRunner::new());
         let ds = zfs.pool("tank").unwrap().dataset("data/home").unwrap();
-        assert_eq!(ds.name(), "tank/data/home");
+        assert_eq!(ds.name().as_str(), "tank/data/home");
     }
 
     #[tokio::test]
@@ -881,7 +881,7 @@ mod tests {
             .snapshot("snap1", &crate::dataset::SnapshotOptions::new())
             .await
             .expect("snapshot succeeds");
-        assert_eq!(snap.name(), "tank/data@snap1");
+        assert_eq!(snap.name().as_str(), "tank/data@snap1");
         snap.rollback(&crate::dataset::RollbackOptions::new().destroy_newer())
             .await
             .expect("rollback succeeds");

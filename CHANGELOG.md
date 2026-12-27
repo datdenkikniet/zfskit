@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- `name()` functions on handle types (`Pool`, `Dataset`, `Snapshot`, `Bookmark`) now
+  return their respective `Name` type instead of a plain `&str`.
+
 ## [0.3.1] — 2026-12-07
 
 ### Fixed
