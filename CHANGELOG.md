@@ -5,6 +5,9 @@
 ### Changed
 - `name()` functions on handle types (`Pool`, `Dataset`, `Snapshot`, `Bookmark`) now
   return their respective `Name` type instead of a plain `&str`.
+- `Zfs::pool`, `Zfs::dataset`, `Zfs::snapshot` and `Zfs::bookmark` now take a generic type
+  to construct the name of the requested object, allowing for infallible handle construction
+  if the caller already owns a typed name (such as `SnapshotName`).
 
 ## [0.3.1] — 2026-12-07
 

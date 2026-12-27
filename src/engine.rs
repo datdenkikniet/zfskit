@@ -53,34 +53,46 @@ impl Zfs {
     }
 
     /// Handle bound to a specific zpool by name.
-    pub fn pool(&self, name: impl Into<String>) -> Result<Pool, NameError> {
+    pub fn pool<T>(&self, name: T) -> Result<Pool, T::Error>
+    where
+        T: TryInto<PoolName>,
+    {
         Ok(Pool {
             runner: self.runner.clone(),
-            name: PoolName::parse(name)?,
+            name: name.try_into()?,
         })
     }
 
     /// Sugar: handle to any dataset by absolute name. Equivalent to
     /// `zfs.pool("a").unwrap().dataset("b/c")` for `zfs.dataset("a/b/c").unwrap()` — useful
     /// when you already have the full path and don't need a `Pool` handle.
-    pub fn dataset(&self, abs_name: impl Into<String>) -> Result<Dataset, NameError> {
+    pub fn dataset<T>(&self, abs_name: T) -> Result<Dataset, T::Error>
+    where
+        T: TryInto<DatasetName>,
+    {
         Ok(Dataset {
             runner: self.runner.clone(),
-            name: DatasetName::parse(abs_name)?,
+            name: abs_name.try_into()?,
         })
     }
 
-    pub fn snapshot(&self, name: impl Into<String>) -> Result<Snapshot, NameError> {
+    pub fn snapshot<T>(&self, name: T) -> Result<Snapshot, T::Error>
+    where
+        T: TryInto<SnapshotName>,
+    {
         Ok(Snapshot {
             runner: self.runner.clone(),
-            name: SnapshotName::parse(name)?,
+            name: name.try_into()?,
         })
     }
 
-    pub fn bookmark(&self, name: impl Into<String>) -> Result<Bookmark, NameError> {
+    pub fn bookmark<T>(&self, name: T) -> Result<Bookmark, T::Error>
+    where
+        T: TryInto<BookmarkName>,
+    {
         Ok(Bookmark {
             runner: self.runner.clone(),
-            name: BookmarkName::parse(name)?,
+            name: name.try_into()?,
         })
     }
 
